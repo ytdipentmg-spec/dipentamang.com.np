@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": "user_admin_dipen",
+      "name": "Dipen Tamang (Owner/Admin)",
+      "email": "dipentmg4676@gmail.com",
+      "phone": "+977 9846764676",
+      "dob": "1998-11-25",
+      "role": "admin",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "joinedDate": "2026-01-01",
+      "passwordRaw": "Upgrade2B1",
+      "passwordHash": "$2b$10$UpgB1.DipenTamangAdminHash9846764676",
+      "planStatus": "active",
+      "activePlanId": "plan_full_15",
+      "activePlanName": "Full Plan (With Offers)",
+      "planDurationDays": 365,
+      "planExpiresAt": "2027-01-01T00:00:00.000Z"
+    }
+  ],
+  "payments": []
+}

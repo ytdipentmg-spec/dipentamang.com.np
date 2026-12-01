@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upskill Pro — English Practice & Assessment | Dipen Tamang</title>
+    <meta name="description" content="Upskill Pro — Polished English-language practice and plan-based assessment platform for adult learners (CEFR A1–B1) by Dipen Tamang." />
+    <meta property="og:title" content="Upskill Pro — English Practice & Assessment" />
+    <meta property="og:description" content="Upskill Pro — Polished English-language practice and plan-based assessment platform for adult learners (CEFR A1–B1) by Dipen Tamang." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        try {
+          var mode = localStorage.getItem('upskillpro_theme_mode_v1');
+          if (mode) {
+            try { mode = JSON.parse(mode); } catch(e) {}
+          }
+          var isDark = mode === 'dark' || ((mode === 'system' || !mode) && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

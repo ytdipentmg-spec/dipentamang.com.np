@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Scoreboard / Leaderboard • Upskill Pro</title>
+  <style>
+    /* Reset & Design Tokens */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #f4f6f8;
+      --card-bg: #ffffff;
+      --card-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-accent: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      
+      --gold-1: #fbbf24;
+      --gold-2: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      
+      --silver-1: #e2e8f0;
+      --silver-2: #94a3b8;
+      
+      --bronze-1: #d97706;
+      --bronze-2: #92400e;
+      
+      --emerald-green: #10b981;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #065f46;
+      
+      --blue-accent: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-text: #1e40af;
+      
+      --purple-bg: #faf5ff;
+      --purple-text: #6b21a8;
+      
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .leaderboard-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Header Controls */
+    .lb-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    .lb-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lb-trophy-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.15);
+      flex-shrink: 0;
+    }
+
+    .lb-trophy-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .lb-title-wrap h2 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .lb-live-pulse {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseGreen 2s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .lb-title-wrap p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lb-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .registered-count-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+      white-space: nowrap;
+    }
+
+    .btn-reset {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* Filter & Search Bar */
+    .lb-subnav {
+      padding: 10px 24px;
+      background: var(--card-subtle);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tier-tabs {
+      display: flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .tier-tab-btn {
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tier-tab-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .tier-tab-btn[data-tier="B1"].active {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 200px;
+    }
+
+    .search-input {
+      width: 100%;
+      font-size: 11px;
+      padding: 6px 10px 6px 28px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold-2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    /* Podium Section (Header Area) */
+    .podium-section {
+      padding: 28px 20px 14px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-subtle) 100%);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 12px;
+      align-items: flex-end;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .podium-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px 10px 16px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border: 1.5px solid var(--border-color);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .podium-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Rank 1 (Center Champion) */
+    .podium-rank-1 {
+      border: 2px solid var(--gold-1);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 70%);
+      box-shadow: 0 8px 24px var(--gold-glow);
+      transform: translateY(-8px);
+      z-index: 2;
+      padding: 18px 12px 20px;
+    }
+
+    .podium-rank-1:hover {
+      transform: translateY(-11px);
+    }
+
+    .crown-wrapper {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #f59e0b;
+      filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.3));
+      animation: gentleFloat 2.5s infinite ease-in-out;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .crown-wrapper svg {
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+    }
+
+    .rank-badge-podium {
+      position: absolute;
+      top: -12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge-rank-1 {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      top: -14px;
+    }
+
+    .badge-rank-2 {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      color: #0f172a;
+    }
+
+    .badge-rank-3 {
+      background: linear-gradient(135deg, #d97706, #92400e);
+      color: #ffffff;
+    }
+
+    /* Avatars */
+    .podium-avatar-wrap {
+      position: relative;
+      margin: 8px 0 6px;
+    }
+
+    .podium-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      object-fit: cover;
+      display: block;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      background: #e2e8f0;
+    }
+
+    .podium-rank-1 .podium-avatar {
+      width: 66px;
+      height: 66px;
+      border: 3px solid var(--gold-1);
+      box-shadow: 0 4px 10px var(--gold-glow);
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--emerald-green);
+      border: 2px solid #ffffff;
+    }
+
+    .podium-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .podium-rank-1 .podium-name {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .podium-score {
+      font-size: 12px;
+      font-weight: 900;
+      color: #047857;
+      margin-bottom: 4px;
+    }
+
+    .podium-rank-2 .podium-score {
+      color: #1d4ed8;
+    }
+
+    .podium-rank-3 .podium-score {
+      color: #b45309;
+    }
+
+    /* Tier Badges */
+    .tier-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      display: inline-block;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tier-novice {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .tier-beginner {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: #a7f3d0;
+    }
+
+    .tier-intermediate {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: #bfdbfe;
+    }
+
+    .tier-master {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      border-color: #e9d5ff;
+    }
+
+    .status-badge-pill {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .status-badge-pill.online {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-dot-mini {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--emerald-green);
+    }
+
+    /* Ranked Scrollable List (Ranks 4+) */
+    .list-section {
+      padding: 12px 18px 24px;
+      background: var(--card-bg);
+      flex: 1;
+    }
+
+    .list-header-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .candidates-scroll-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    /* Custom Scrollbar */
+    .candidates-scroll-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .candidates-scroll-list::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .candidates-scroll-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .candidates-scroll-list::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .candidate-card-row {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .candidate-card-row:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateX(2px);
+    }
+
+    .candidate-card-row.is-current-user {
+      background: #fffbeb;
+      border: 1.5px solid #fde047;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rank-number-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .card-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1px solid var(--border-color);
+      display: block;
+    }
+
+    .card-info {
+      min-width: 0;
+    }
+
+    .card-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .you-tag {
+      font-size: 9px;
+      font-weight: 900;
+      background: #fef08a;
+      color: #854d0e;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .card-sub-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .card-metric-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .card-grade-score {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .card-tests-count {
+      font-size: 10px;
+      color: var(--text-subtle);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    /* Sticky User Rank Bar ("You" Bar) */
+    .sticky-you-bar {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--gold-1);
+      padding: 12px 18px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+      z-index: 10;
+    }
+
+    .you-bar-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .you-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .you-rank-pill {
+      background: var(--gold-2);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .you-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold-1);
+      object-fit: cover;
+    }
+
+    .you-details-primary {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .you-details-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .target-progress-footer {
+      text-align: right;
+    }
+
+    .progress-target-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .progress-target-highlight {
+      color: #d97706;
+      font-weight: 900;
+    }
+
+    .overtake-text {
+      font-size: 10px;
+      color: var(--text-subtle);
+      margin-top: 1px;
+      font-weight: 600;
+    }
+
+    /* Reset Confirmation Toast/Modal */
+    .toast-notice {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 500px) {
+      .podium-grid {
+        gap: 6px;
+      }
+      .podium-card {
+        padding: 10px 6px;
+      }
+      .podium-avatar {
+        width: 44px;
+        height: 44px;
+      }
+      .podium-rank-1 .podium-avatar {
+        width: 54px;
+        height: 54px;
+      }
+      .podium-name {
+        font-size: 11px;
+      }
+      .tier-pill {
+        font-size: 8px;
+        padding: 1px 5px;
+      }
+      .you-bar-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .target-progress-footer {
+        text-align: left;
+      }
+    }
+
+    /* Password Reset Modal */
+    .reset-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .reset-modal-backdrop.open {
+      display: flex;
+    }
+
+    .reset-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .reset-modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .reset-modal-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .reset-modal-error {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #be123c;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .reset-modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-accent);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .reset-modal-input:focus {
+      border-color: var(--gold-2);
+    }
+
+    .reset-modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .reset-modal-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+    }
+
+    .reset-modal-btn-cancel {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .reset-modal-btn-confirm {
+      background: var(--gold-2);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Leaderboard Component -->
+  <div class="leaderboard-container" id="leaderboardComponent">
+    
+    <!-- Toast Popup -->
+    <div class="toast-notice" id="toastNotice">
+      <span>✨</span>
+      <span id="toastNoticeText">Scoreboard restored to benchmark rankings!</span>
+    </div>
+
+    <!-- Header Area & Controls -->
+    <header class="lb-header">
+      <div class="lb-header-left">
+        <div class="lb-trophy-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1c1.94-.37 3.5-1.92 3.61-4.94C19.08 10.63 21 8.55 21 6V5c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+          </svg>
+        </div>
+        <div class="lb-title-wrap">
+          <h2>
+            <span>LIVE SCOREBOARD / LEADERBOARD</span>
+            <span class="lb-live-pulse" title="Live Updates Active"></span>
+          </h2>
+          <p>Ranked by Speaking Grade (B1 &gt; A2 &gt; A1) and Full Mock Test Score (/50)</p>
+        </div>
+      </div>
+
+      <div class="lb-header-actions">
+        <span class="registered-count-badge" id="candidateCountBadge">14 Registered</span>
+        <button type="button" class="btn-reset" id="btnResetScoreboard" title="Reset Scoreboard to canonical benchmarks">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Subnav: Tier Filter Tabs & Search Bar -->
+    <div class="lb-subnav">
+      <div class="tier-tabs" id="tierTabs">
+        <button class="tier-tab-btn active" data-tier="all">All Tiers</button>
+        <button class="tier-tab-btn" data-tier="B1">Grade B1 (Top)</button>
+        <button class="tier-tab-btn" data-tier="A2">Grade A2</button>
+        <button class="tier-tab-btn" data-tier="A1">Grade A1</button>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" class="search-input" id="searchCandidateInput" placeholder="Search candidate...">
+      </div>
+    </div>
+
+    <!-- Top 3 Podium Section (Header Area) -->
+    <section class="podium-section" aria-label="Top 3 Podium">
+      <div class="podium-grid">
+        <!-- Rank 2: Silver (Left) -->
+        <div class="podium-card podium-rank-2" id="podiumRank2">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Rank 1: Gold Crown (Center Elevated) -->
+        <div class="podium-card podium-rank-1" id="podiumRank1">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Rank 3: Bronze (Right) -->
+        <div class="podium-card podium-rank-3" id="podiumRank3">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State Section (only visible when 0 candidates are ranked) -->
+    <section class="list-section" id="emptyStateSection" aria-label="Scoreboard Status">
+      <div class="candidates-scroll-list" id="rankedCandidatesList">
+        <!-- Injected via JS -->
+      </div>
+    </section>
+
+    <!-- Sticky User Rank Bar ("You" Bar) -->
+    <footer class="sticky-you-bar" id="stickyUserBar">
+      <!-- Injected via JS -->
+    </footer>
+
+  </div>
+
+  <!-- Password-Locked Reset Scoreboard Modal -->
+  <div class="reset-modal-backdrop" id="resetPasswordModal">
+    <form class="reset-modal-card" id="resetPasswordForm">
+      <div class="reset-modal-title">Reset Scoreboard</div>
+      <div class="reset-modal-desc">Enter password to confirm resetting the Scoreboard.</div>
+      <div class="reset-modal-error" id="resetPasswordError">Incorrect password.</div>
+      <input
+        type="password"
+        id="resetPasswordInput"
+        class="reset-modal-input"
+        placeholder="Enter password"
+        required
+      />
+      <div class="reset-modal-actions">
+        <button type="button" class="reset-modal-btn reset-modal-btn-cancel" id="btnCancelResetModal">Cancel</button>
+        <button type="submit" class="reset-modal-btn reset-modal-btn-confirm">Reset to 0</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Functional Pure JavaScript -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Candidate Data Schema
+      // Schema: { id, name, avatar, speakingGrade ("A1"|"A2"|"B1"), recentScore (number out of 50), completedMockTests (int), isActive (bool), isCurrentUser (bool) }
+      // Reset Scoreboard to NO candidates with starting grade and offline until registration & qualifying test finish
+      const INITIAL_CANDIDATES = [];
+
+      let candidateState = JSON.parse(JSON.stringify(INITIAL_CANDIDATES));
+      let currentFilterTier = 'all';
+      let currentSearchQuery = '';
+
+      // 2. Progression & Tier Calculation Helper
+      // 0 - 49: LVL X
+      // 50 - 149: LVL X - Beginner (B1 Achiever)
+      // 150 - 249: LVL X - Intermediate (B1 Achiever)
+      // 250+: LVL X - Master (B1 Achiever)
+      function getTierDetails(testsCount) {
+        const lvl = 'LVL ' + (testsCount || 0);
+        if (testsCount >= 250) {
+          return {
+            lvl: lvl,
+            tierName: 'Master (B1 Achiever)',
+            fullTag: lvl + ' - Master (B1 Achiever)',
+            className: 'tier-master',
+            nextTierName: null,
+            testsToNextTier: 0
+          };
+        } else if (testsCount >= 150) {
+          return {
+            lvl: lvl,
+            tierName: 'Intermediate (B1 Achiever)',
+            fullTag: lvl + ' - Intermediate (B1 Achiever)',
+            className: 'tier-intermediate',
+            nextTierName: 'Master (B1 Achiever)',
+            testsToNextTier: 250 - testsCount
+          };
+        } else if (testsCount >= 50) {
+          return {
+            lvl: lvl,
+            tierName: 'Beginner (B1 Achiever)',
+            fullTag: lvl + ' - Beginner (B1 Achiever)',
+            className: 'tier-beginner',
+            nextTierName: 'Intermediate (B1 Achiever)',
+            testsToNextTier: 150 - testsCount
+          };
+        } else {
+          return {
+            lvl: lvl,
+            tierName: 'Novice',
+            fullTag: lvl,
+            className: 'tier-novice',
+            nextTierName: 'Beginner (B1 Achiever)',
+            testsToNextTier: 50 - (testsCount || 0)
+          };
+        }
+      }
+
+      // 3. Sorting Logic: Grade B1 > A2 > A1, then highest recentScore out of 50
+      function sortCandidates(list) {
+        const gradeRank = { 'B1': 300, 'A2': 200, 'A1': 100 };
+        return [...list].sort(function (a, b) {
+          const gDiff = (gradeRank[b.speakingGrade] || 0) - (gradeRank[a.speakingGrade] || 0);
+          if (gDiff !== 0) return gDiff;
+          if (b.recentScore !== a.recentScore) return b.recentScore - a.recentScore;
+          return b.completedMockTests - a.completedMockTests;
+        });
+      }
+
+      // 4. Render Podium Card Helper
+      function renderPodiumCard(cand, rank) {
+        if (!cand) {
+          if (rank === 1) {
+            return `
+              <div class="crown-wrapper" style="opacity: 0.6;"><svg viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5m14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg></div>
+              <div class="rank-badge-podium badge-rank-1">1</div>
+              <div style="font-size: 28px; margin: 12px 0 6px;">👑</div>
+              <div class="podium-name" style="color: #64748b;">Podium Open</div>
+              <div class="podium-score" style="color: #d97706;">Target: Grade B1</div>
+              <span class="tier-pill tier-novice">Awaiting 1st Finisher</span>
+              <div class="status-badge-pill" style="margin-top: 6px;"><span class="status-dot-mini" style="background:#94a3b8;"></span><span>Offline • Untested</span></div>
+            `;
+          } else if (rank === 2) {
+            return `
+              <div class="rank-badge-podium badge-rank-2">2</div>
+              <div style="font-size: 24px; margin: 10px 0 6px;">🥈</div>
+              <div class="podium-name" style="color: #64748b;">Rank 2 Open</div>
+              <div class="podium-score" style="color: #94a3b8;">Starting Grade (0/50)</div>
+              <span class="tier-pill tier-novice">LVL 0</span>
+              <div class="status-badge-pill" style="margin-top: 6px;"><span class="status-dot-mini" style="background:#94a3b8;"></span><span>Offline</span></div>
+            `;
+          } else {
+            return `
+              <div class="rank-badge-podium badge-rank-3">3</div>
+              <div style="font-size: 24px; margin: 10px 0 6px;">🥉</div>
+              <div class="podium-name" style="color: #64748b;">Rank 3 Open</div>
+              <div class="podium-score" style="color: #94a3b8;">Starting Grade (0/50)</div>
+              <span class="tier-pill tier-novice">LVL 0</span>
+              <div class="status-badge-pill" style="margin-top: 6px;"><span class="status-dot-mini" style="background:#94a3b8;"></span><span>Offline</span></div>
+            `;
+          }
+        }
+
+        const tier = getTierDetails(cand.completedMockTests);
+        const isRank1 = rank === 1;
+
+        let crownHtml = '';
+        if (isRank1) {
+          crownHtml = `
+            <div class="crown-wrapper" title="Current Champion">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5m14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
+            </div>
+          `;
+        }
+
+        const onlineDotHtml = cand.isActive ? '<span class="online-dot" title="Online"></span>' : '';
+        const activeBadgeHtml = `
+          <div class="status-badge-pill ${cand.isActive ? 'online' : ''}">
+            <span class="status-dot-mini"></span>
+            <span>${cand.isActive ? 'Active' : 'Offline'}</span>
+          </div>
+        `;
+
+        return `
+          ${crownHtml}
+          <div class="rank-badge-podium badge-rank-${rank}">${rank}</div>
+          <div class="podium-avatar-wrap">
+            <img src="${cand.avatar}" alt="${cand.name}" class="podium-avatar">
+            ${onlineDotHtml}
+          </div>
+          <div class="podium-name" title="${cand.name}">${cand.name}</div>
+          <div class="podium-score">Grade ${cand.speakingGrade} (${cand.recentScore}/50)</div>
+          <span class="tier-pill ${tier.className}">${tier.fullTag}</span>
+          ${activeBadgeHtml}
+        `;
+      }
+
+      // 5. Main Render Function
+      function renderLeaderboard() {
+        const sorted = sortCandidates(candidateState);
+
+        // Update Registered Count
+        document.getElementById('candidateCountBadge').textContent = sorted.length + ' Qualified';
+
+        // Render Top 3 Podium (with filter/search applied)
+        const query = currentSearchQuery.trim().toLowerCase();
+        const filtered = sorted.filter(function (c) {
+          const matchQuery = c.name.toLowerCase().includes(query);
+          const matchTier = currentFilterTier === 'all' || c.speakingGrade === currentFilterTier;
+          return matchQuery && matchTier;
+        });
+
+        const podiumSource = (currentFilterTier !== 'all' || query) ? filtered : sorted;
+        const p1 = document.getElementById('podiumRank1');
+        const p2 = document.getElementById('podiumRank2');
+        const p3 = document.getElementById('podiumRank3');
+
+        p1.innerHTML = renderPodiumCard(podiumSource[0] || null, 1);
+        p2.innerHTML = renderPodiumCard(podiumSource[1] || null, 2);
+        p3.innerHTML = renderPodiumCard(podiumSource[2] || null, 3);
+
+        // Render Empty State only (Ranks 4 & Below removed)
+        const emptyStateSection = document.getElementById('emptyStateSection');
+        const listContainer = document.getElementById('rankedCandidatesList');
+        if (sorted.length === 0) {
+          emptyStateSection.style.display = 'block';
+          listContainer.innerHTML = `
+            <div style="padding: 24px 16px; text-align: center; background: #ffffff; border-radius: 16px; border: 1.5px dashed #cbd5e1;">
+              <div style="font-size: 26px; margin-bottom: 8px;">🏆</div>
+              <div style="font-weight: 800; font-size: 13px; color: #0f172a; margin-bottom: 4px;">Scoreboard Reset: 0 Candidates Ranked</div>
+              <div style="font-size: 11px; color: #64748b; line-height: 1.5; max-width: 440px; margin: 0 auto 14px;">
+                Candidates start with baseline starting grade and remain offline until they register/signup, come online, and finish Practice Test's Speaking all Parts, Single Plan Overall Test, or Full Plan's Speaking Test.
+              </div>
+              <button id="btnSimulateQualify" style="background: #00A896; color: #ffffff; border: none; padding: 7px 16px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,168,150,0.25);">
+                ▶ Simulate Candidate Register &amp; Finish Speaking Test
+              </button>
+            </div>
+          `;
+          const simBtn = document.getElementById('btnSimulateQualify');
+          if (simBtn) {
+            simBtn.addEventListener('click', function () {
+              candidateState.push({
+                id: 'user_dipen_tamang',
+                name: 'Dipen Tamang (you)',
+                avatar: '/assets/aistudio/20250921_110359_000ba124.jpg',
+                speakingGrade: 'B1',
+                recentScore: 46,
+                completedMockTests: 1,
+                isActive: true,
+                isCurrentUser: true
+              });
+              renderLeaderboard();
+              showToast('Candidate registered, online & finished Speaking Test -> Ranked #1!');
+            });
+          }
+        } else if (filtered.length === 0) {
+          emptyStateSection.style.display = 'block';
+          listContainer.innerHTML = '<div style="padding: 24px; text-align: center; color: #94a3b8; font-size: 12px;">No candidates matched your search or tier filter.</div>';
+        } else {
+          emptyStateSection.style.display = 'none';
+          listContainer.innerHTML = '';
+        }
+
+        // Render Sticky User Bar ("You" Bar)
+        const currentUserIndex = sorted.findIndex(function (c) { return c.isCurrentUser; });
+        const userBar = document.getElementById('stickyUserBar');
+
+        if (currentUserIndex !== -1) {
+          const userCand = sorted[currentUserIndex];
+          const userRank = currentUserIndex + 1;
+          const userTier = getTierDetails(userCand.completedMockTests);
+          const aheadCand = currentUserIndex > 0 ? sorted[currentUserIndex - 1] : null;
+          const ptsNeeded = aheadCand ? Math.max(0, aheadCand.recentScore - userCand.recentScore + 1) : 0;
+
+          let targetHtml = '';
+          if (userTier.nextTierName) {
+            targetHtml = `
+              <div class="progress-target-text">
+                🎯 <span class="progress-target-highlight">${userTier.testsToNextTier} more mock tests</span> needed to reach <span style="font-weight: 900;">${userTier.nextTierName}</span>
+              </div>
+            `;
+          } else {
+            targetHtml = `<div class="progress-target-text" style="color: #9333ea;">👑 Top Tier Reached: Master (B1 Achiever)</div>`;
+          }
+
+          let overtakeHtml = '';
+          if (aheadCand) {
+            overtakeHtml = `<div class="overtake-text">Next Rank #${userRank - 1} (${aheadCand.name.replace(' (you)', '')}) is ${ptsNeeded} pt${ptsNeeded === 1 ? '' : 's'} ahead</div>`;
+          }
+
+          userBar.innerHTML = `
+            <div class="you-bar-content">
+              <div class="you-bar-left">
+                <span class="you-rank-pill">#${userRank}</span>
+                <img src="${userCand.avatar}" alt="You" class="you-avatar">
+                <div>
+                  <div class="you-details-primary">
+                    <span>${userCand.name}</span>
+                    <span class="status-badge-pill online" style="margin: 0; padding: 1px 6px;">Active</span>
+                  </div>
+                  <div class="you-details-meta">
+                    <span>${userTier.fullTag}</span>
+                    <span>•</span>
+                    <span style="color: #d97706; font-weight: 900;">Grade ${userCand.speakingGrade} (${userCand.recentScore}/50)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="target-progress-footer">
+                  ${targetHtml}
+                  ${overtakeHtml}
+                </div>
+                <button type="button" id="btnStartAssessmentYouBar" style="background: #00A896; color: #ffffff; border: none; padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(0,168,150,0.25);">
+                  <span>▶</span>
+                  <span>Start Assessment</span>
+                </button>
+              </div>
+            </div>
+          `;
+          userBar.style.display = 'block';
+
+          const startBtn = document.getElementById('btnStartAssessmentYouBar');
+          if (startBtn) {
+            startBtn.addEventListener('click', function () {
+              showToast('Starting Verified Paid Plan Timed Assessment...');
+            });
+          }
+        } else {
+          userBar.style.display = 'none';
+        }
+      }
+
+      // 6. Toast Notification Helper
+      function showToast(msg) {
+        const toast = document.getElementById('toastNotice');
+        const text = document.getElementById('toastNoticeText');
+        text.textContent = msg;
+        toast.style.display = 'inline-flex';
+        setTimeout(function () {
+          toast.style.display = 'none';
+        }, 3000);
+      }
+
+      // 7. Event Listeners
+      // Reset Scoreboard (Password-locked)
+      const resetModal = document.getElementById('resetPasswordModal');
+      const resetForm = document.getElementById('resetPasswordForm');
+      const resetInput = document.getElementById('resetPasswordInput');
+      const resetError = document.getElementById('resetPasswordError');
+      const btnCancelReset = document.getElementById('btnCancelResetModal');
+
+      document.getElementById('btnResetScoreboard').addEventListener('click', function () {
+        resetInput.value = '';
+        resetError.style.display = 'none';
+        resetModal.classList.add('open');
+        resetInput.focus();
+      });
+
+      btnCancelReset.addEventListener('click', function () {
+        resetInput.value = '';
+        resetError.style.display = 'none';
+        resetModal.classList.remove('open');
+      });
+
+      resetForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (resetInput.value !== 'upgrade2B1') {
+          resetError.style.display = 'block';
+          return;
+        }
+        resetError.style.display = 'none';
+        resetInput.value = '';
+        resetModal.classList.remove('open');
+
+        candidateState = JSON.parse(JSON.stringify(INITIAL_CANDIDATES));
+        currentFilterTier = 'all';
+        currentSearchQuery = '';
+        document.getElementById('searchCandidateInput').value = '';
+
+        document.querySelectorAll('.tier-tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tier === 'all');
+        });
+
+        renderLeaderboard();
+        showToast('Scoreboard reset: 0 candidates.');
+      });
+
+      // Tier Filter Tabs
+      document.getElementById('tierTabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('.tier-tab-btn');
+        if (!btn) return;
+        document.querySelectorAll('.tier-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentFilterTier = btn.dataset.tier;
+        renderLeaderboard();
+      });
+
+      // Search Filter
+      document.getElementById('searchCandidateInput').addEventListener('input', function (e) {
+        currentSearchQuery = e.target.value;
+        renderLeaderboard();
+      });
+
+      // Initial Mount
+      renderLeaderboard();
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Upskill Pro",
+  "description": "Upskill Pro - English-language practice and plan-based assessment platform for adult learners by Dipen Tamang.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
